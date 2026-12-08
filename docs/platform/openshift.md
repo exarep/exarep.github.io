@@ -4,28 +4,32 @@ Exarep runs on Red Hat OpenShift, the enterprise Kubernetes platform. This page 
 
 ## Cluster Naming Convention
 
-Clusters follow the naming pattern:
+Cluster DNS follows the pattern `{type}.{env}.exarep.com`, with the cluster role first and the environment second:
 
-```
-{cluster_name}.{env}.{cluster_type}.{openshift_type}.{base_domain}
-```
+| Field | Values                                                                 |
+| :---  | :---                                                                   |
+| type  | `mgmt` for hub clusters, `wl` for workload (spoke) clusters            |
+| env   | `preprod` and `prod` for hubs; `dev`, `test`, and `prod` for workloads |
 
-| Field          | Values                                                |
-| -------------- | ----------------------------------------------------- |
-| cluster_name   | Optional identifier (dev1, lob2, etc.)                |
-| env            | preprod, dev, test, prod                              |
-| cluster_type   | hub, spoke                                            |
-| openshift_type | ocp (full), ove (VMs only), okd (community)          |
+Preprod workload clusters use their own environment names (`dev`, `test`), not `wl.preprod`. Prod hub and workload clusters both use `prod`.
 
-**Example:** `dev1.dev.spoke.ocp.exarep.com`
+| Cluster     | Base domain               | Console                                        |
+| :---        | :---                      | :---                                           |
+| Preprod Hub | `mgmt.preprod.exarep.com` | <https://console.apps.mgmt.preprod.exarep.com> |
+| Development | `wl.dev.exarep.com`       | <https://console.apps.wl.dev.exarep.com>       |
+| Test        | `wl.test.exarep.com`      | <https://console.apps.wl.test.exarep.com>      |
+| Prod Hub    | `mgmt.prod.exarep.com`    | <https://console.apps.mgmt.prod.exarep.com>    |
+| Production  | `wl.prod.exarep.com`      | <https://console.apps.wl.prod.exarep.com>      |
+
+Shared services such as `auth.exarep.com` stay directly under `exarep.com` and do not use this pattern.
 
 ## Node Roles
 
-| Role            | Purpose                                              |
-| --------------- | ---------------------------------------------------- |
-| control-plane   | Kubernetes API server, etcd, scheduler               |
-| worker          | Application workloads                                |
-| infrastructure  | Platform services (router, monitoring, logging)      |
+| Role           | Purpose                                         |
+| :---           | :---                                            |
+| control-plane  | Kubernetes API server, etcd, scheduler          |
+| worker         | Application workloads                           |
+| infrastructure | Platform services (router, monitoring, logging) |
 
 !!! warning
     The `master` role label is deprecated. Always use `control-plane`.
@@ -34,12 +38,12 @@ Clusters follow the naming pattern:
 
 Cluster bootstrapping follows a two-phase approach:
 
-1. **Infrastructure provisioning** — Terraform provisions AWS resources (VPC, DNS, compute) via the `iac-aws` repository.
+1. **Infrastructure provisioning** — Ansible provisions AWS resources (VPC, DNS, compute) from the `iac` repository.
 2. **Cluster configuration** — OpenShift GitOps reconciles the desired state from the `gitops-platform` repository.
 
 ```mermaid
 sequenceDiagram
-    participant T as Terraform
+    participant T as Ansible
     participant AWS as AWS
     participant OCP as OpenShift
     participant GIT as gitops-platform
@@ -57,13 +61,13 @@ sequenceDiagram
 
 The following operators are installed and managed via GitOps:
 
-| Operator                         | Namespace                          | Purpose                              |
-| -------------------------------- | ---------------------------------- | ------------------------------------ |
-| OpenShift GitOps                 | openshift-gitops                   | Argo CD for declarative management   |
-| OpenShift Pipelines              | openshift-pipelines                | Tekton for CI/CD                     |
-| Red Hat Service Mesh             | openshift-service-mesh             | Istio-based service mesh             |
-| AMQ Streams                      | exarep-kafka                       | Kafka for event streaming            |
-| External Secrets Operator        | external-secrets                   | Secrets from external stores         |
-| Red Hat Advanced Cluster Security | stackrox                          | Container security                   |
-| Red Hat Developer Hub            | developer-hub                      | Developer portal                     |
-| Red Hat Connectivity Link        | connectivity-link                  | API gateway                          |
+| Operator                          | Namespace              | Purpose                            |
+| :---                              | :---                   | :---                               |
+| OpenShift GitOps                  | openshift-gitops       | Argo CD for declarative management |
+| OpenShift Pipelines               | openshift-pipelines    | Tekton for CI/CD                   |
+| Red Hat Service Mesh              | openshift-service-mesh | Istio-based service mesh           |
+| AMQ Streams                       | exarep-kafka           | Kafka for event streaming          |
+| External Secrets Operator         | external-secrets       | Secrets from external stores       |
+| Red Hat Advanced Cluster Security | stackrox               | Container security                 |
+| Red Hat Developer Hub             | developer-hub          | Developer portal                   |
+| Red Hat Connectivity Link         | connectivity-link      | API gateway                        |

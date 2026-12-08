@@ -90,6 +90,7 @@ nav:
       - Domain Model: architecture/domain-model.md
   - Platform:
       - Overview: platform/index.md
+      - Shared Services: platform/shared-services.md
       - OpenShift: platform/openshift.md
       - GitOps: platform/gitops.md
       - Observability: platform/observability.md

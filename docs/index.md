@@ -16,42 +16,55 @@ Exarep uses this domain to provide a complete, working example of:
 - **Event-driven architecture** with Apache Kafka (AMQ Streams)
 - **API-first design** with OpenAPI and gRPC
 - **Identity and access management** with OIDC (Keycloak)
+- **Trusted dependencies** from Red Hat Lightwell through a single artifact repository
+- **Secrets management** with HashiCorp Vault
 - **Infrastructure automation** with Ansible
 
 ## Repositories
 
-| Repository                                                                  | Description                                        |
-| --------------------------------------------------------------------------- | -------------------------------------------------- |
-| [exarep.github.io](https://github.com/exarep/exarep.github.io)             | Documentation site                                 |
-| [api-customer](https://github.com/exarep/api-customer)                     | Customer and account management service            |
-| [api-enrollment](https://github.com/exarep/api-enrollment)                 | Enrollment and switch transaction service           |
-| [api-billing](https://github.com/exarep/api-billing)                       | Billing and invoice generation service             |
-| [api-usage](https://github.com/exarep/api-usage)                           | Meter usage data ingestion and retrieval service   |
-| [api-market](https://github.com/exarep/api-market)                         | ERCOT market transaction interface service         |
-| [api-product](https://github.com/exarep/api-product)                       | Product and rate plan management service           |
-| [portal-customer](https://github.com/exarep/portal-customer)               | Customer self-service portal                       |
-| [portal-internal](https://github.com/exarep/portal-internal)               | Internal operations portal                         |
-| [gitops-platform](https://github.com/exarep/gitops-platform)               | OpenShift platform GitOps (cluster configuration)  |
-| [gitops-apps](https://github.com/exarep/gitops-apps)                       | Application deployment GitOps                      |
-| [iac](https://github.com/exarep/iac)                                       | Infrastructure automation (Ansible, Terraform)     |
-| [library-common](https://github.com/exarep/library-common)                 | Shared Java libraries                              |
-| [integration-ercot](https://github.com/exarep/integration-ercot)           | ERCOT market file integration jobs                 |
+| Repository                                                       | Description                                       |
+| :---                                                             | :---                                              |
+| [exarep.github.io](https://github.com/exarep/exarep.github.io)   | Documentation site                                |
+| [api-customer](https://github.com/exarep/api-customer)           | Customer and account management service           |
+| [api-enrollment](https://github.com/exarep/api-enrollment)       | Enrollment and switch transaction service         |
+| [api-billing](https://github.com/exarep/api-billing)             | Billing and invoice generation service            |
+| [api-usage](https://github.com/exarep/api-usage)                 | Meter usage data ingestion and retrieval service  |
+| [api-market](https://github.com/exarep/api-market)               | ERCOT market transaction interface service        |
+| [api-product](https://github.com/exarep/api-product)             | Product and rate plan management service          |
+| [portal-customer](https://github.com/exarep/portal-customer)     | Customer self-service portal                      |
+| [portal-internal](https://github.com/exarep/portal-internal)     | Internal operations portal                        |
+| [gitops-platform](https://github.com/exarep/gitops-platform)     | OpenShift platform GitOps (cluster configuration) |
+| [gitops-apps](https://github.com/exarep/gitops-apps)             | Application deployment GitOps                     |
+| [iac](https://github.com/exarep/iac)                             | Infrastructure automation (Ansible)               |
+| [library-common](https://github.com/exarep/library-common)       | Shared Java libraries                             |
+| [integration-ercot](https://github.com/exarep/integration-ercot) | ERCOT market file integration jobs                |
 
 ## Technology Stack
 
-| Layer          | Technology                                    |
-| -------------- | --------------------------------------------- |
-| Language       | Java (latest LTS)                             |
-| Framework      | Quarkus                                       |
-| Frontend       | Angular (latest LTS) with ng-bootstrap        |
-| Database       | PostgreSQL                                    |
-| Messaging      | Apache Kafka (AMQ Streams)                    |
-| Container      | Podman                                        |
-| Orchestration  | Red Hat OpenShift                             |
-| GitOps         | OpenShift GitOps (Argo CD)                    |
-| CI/CD          | OpenShift Pipelines (Tekton)                  |
-| Identity       | Keycloak (OIDC)                               |
-| Service Mesh   | Red Hat Service Mesh                          |
-| Secrets        | External Secrets Operator                     |
-| Automation     | Ansible                                       |
-| Cloud          | AWS (us-east-2)                               |
+| Layer         | Technology                                   |
+| :---          | :---                                         |
+| Language      | Java (latest LTS)                            |
+| Framework     | Quarkus                                      |
+| Frontend      | Angular (latest LTS) with ng-bootstrap       |
+| Database      | PostgreSQL                                   |
+| Messaging     | Apache Kafka (AMQ Streams)                   |
+| Container     | Podman                                       |
+| Orchestration | Red Hat OpenShift                            |
+| GitOps        | OpenShift GitOps (Argo CD)                   |
+| CI/CD         | OpenShift Pipelines (Tekton)                 |
+| Identity      | Keycloak (OIDC)                              |
+| Artifacts     | Sonatype Nexus Repository, Red Hat Lightwell |
+| Service Mesh  | Red Hat Service Mesh                         |
+| Secrets       | HashiCorp Vault, External Secrets Operator   |
+| Automation    | Ansible                                      |
+| Cloud         | AWS (us-east-2)                              |
+
+## Shared Services
+
+Company-wide services run outside OpenShift and share the `exarep.com` domain. See [Shared Services](platform/shared-services.md) for details.
+
+| Service             | URL                            |
+| :---                | :---                           |
+| Identity Provider   | <https://auth.exarep.com>      |
+| Artifact Repository | <https://artifacts.exarep.com> |
+| Secrets Management  | <https://secrets.exarep.com>   |

@@ -135,19 +135,25 @@ public class CustomerEntity extends PanacheEntityBase {
 - Assume Podman as the container runtime
 - Source images from Red Hat registries (`registry.access.redhat.com`, `registry.redhat.io`, `quay.io`)
 
+## Dependency Conventions
+
+- Resolve every dependency through the Exarep artifact repository at `https://artifacts.exarep.com`
+- Do not configure public repositories such as Maven Central, PyPI, or npmjs in builds
+- The artifact repository proxies Red Hat Lightwell only; see [Shared Services](../platform/shared-services.md#artifact-repository)
+
 ## Git Conventions
 
 ### Repository Naming
 
-| Prefix          | Purpose                                   |
-| --------------- | ----------------------------------------- |
-| `api-`          | Deployable backend services               |
-| `portal-`       | Authenticated web applications            |
-| `web-`          | Marketing sites, docs, mobile shells      |
-| `gitops-`       | OpenShift GitOps (Argo CD, Kustomize)     |
-| `iac-`          | Infrastructure automation (Terraform, Ansible) |
-| `library-`      | Shared libraries                          |
-| `integration-`  | Batch or cron scheduled jobs              |
+| Prefix         | Purpose                               |
+| :---           | :---                                  |
+| `api-`         | Deployable backend services           |
+| `portal-`      | Authenticated web applications        |
+| `web-`         | Marketing sites, docs, mobile shells  |
+| `gitops-`      | OpenShift GitOps (Argo CD, Kustomize) |
+| `iac-`         | Infrastructure automation (Ansible)   |
+| `library-`     | Shared libraries                      |
+| `integration-` | Batch or cron scheduled jobs          |
 
 ## Protobuf and gRPC Conventions
 

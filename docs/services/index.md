@@ -91,6 +91,6 @@ Each service publishes an OpenAPI specification accessible at `/q/openapi` in de
 
 ## Authentication and Authorization
 
-Services authenticate requests using OIDC JWT tokens. Keycloak is the reference OIDC provider, but the configuration is provider-agnostic.
+Services authenticate requests using OIDC JWT tokens issued by Keycloak at `https://auth.exarep.com/realms/exarep`. The configuration is provider-agnostic: `OIDC_AUTH_SERVER_URL` holds the issuer URL.
 
 Authorization is enforced at the method level using `@RolesAllowed` annotations with roles defined in a `Roles` interface within each service.

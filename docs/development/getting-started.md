@@ -17,6 +17,19 @@ sudo dnf install nodejs npm
 npm install -g @angular/cli
 ```
 
+## Artifact Repository
+
+All dependencies come from the Exarep artifact repository, which proxies Red Hat Lightwell:
+
+| Ecosystem | Repository URL                                                |
+| :---      | :---                                                          |
+| Maven     | `https://artifacts.exarep.com/repository/exarep-maven/`       |
+| PyPI      | `https://artifacts.exarep.com/repository/exarep-pypi/simple/` |
+| npm       | `https://artifacts.exarep.com/repository/exarep-npm/`         |
+
+!!! warning
+    Command-line access for Maven, pip, and npm is not available yet. Repository URLs currently require a browser sign-in through Keycloak. See [Shared Services](../platform/shared-services.md#artifact-repository).
+
 ## Clone Repositories
 
 Clone the repositories you need into the organization folder:

@@ -84,7 +84,10 @@ graph TB
 :   All cluster configuration and application deployments are managed declaratively through Git repositories and reconciled by Argo CD.
 
 **Infrastructure as Code**
-:   AWS infrastructure is provisioned with Terraform and configured with Ansible, ensuring repeatable and auditable environments.
+:   AWS infrastructure is provisioned and configured with Ansible from the `iac` repository, ensuring repeatable and auditable environments.
+
+**Trusted Supply Chain**
+:   Dependencies come only from the Exarep artifact repository, which proxies Red Hat Lightwell. Builds never pull directly from public repositories.
 
 ## Communication Patterns
 
