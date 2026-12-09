@@ -1,6 +1,6 @@
 # Shared Services
 
-Shared services are the company-wide services that run outside OpenShift: identity, artifacts, and secrets. They run as containers on a single services host in AWS, behind a TLS proxy that routes by hostname on port 443. The [iac](https://github.com/exarep/iac) repository provisions and configures all of them with Ansible.
+Shared services are the company-wide services that run outside OpenShift: identity, artifacts, and secrets. For every Exarep URL in one place, see [Environment](environment.md). They run as containers on a single services host in AWS, behind a TLS proxy that routes by hostname on port 443. The [iac](https://github.com/exarep/iac) repository provisions and configures all of them with Ansible.
 
 ## Services
 
@@ -55,6 +55,29 @@ https://auth.exarep.com/realms/exarep
 
 Shared services and applications authenticate against this realm.
 
+The realm includes example users for each persona:
+
+| Username  | Name           | Persona             |
+| :---      | :---           | :---                |
+| `frank`   | Frank Frontend | Frontend developer  |
+| `alice`   | Alice Api      | API developer       |
+| `olivia`  | Olivia Ops     | Operations engineer |
+| `priya`   | Priya Platform | Platform engineer   |
+| `mary`    | Mary Manager   | Manager             |
+| `dana`    | Dana Director  | Director            |
+| `vanessa` | Vanessa Vicep  | Vice president      |
+
+The example users are for demonstrations. Their passwords are not published; ask the platform team for access.
+
+Access is granted through Keycloak groups, not individual accounts. Tokens carry a `groups` claim, and each service maps groups to its own permissions:
+
+| Group                | Members             | Nexus role     | Vault policies                      |
+| :---                 | :---                | :---           | :---                                |
+| `developers`         | Frank, Alice        | `exarep-read`  | `exarep-dev-rw`                     |
+| `ops`                | Olivia              | `exarep-read`  | `exarep-dev-rw`, `exarep-prod-read` |
+| `platform-engineers` | Priya               | `exarep-admin` | `exarep-secrets-admin`              |
+| `leadership`         | Mary, Dana, Vanessa | `exarep-read`  | none                                |
+
 ## Artifact Repository
 
 Nexus at <https://artifacts.exarep.com> is the single artifact repository for every Exarep project. It proxies [Red Hat Lightwell](https://www.redhat.com/en/lightwell) only. Lightwell provides remediated and validated open source packages that are digitally signed and ship with SBOMs (software bills of materials). There are no public upstreams such as Maven Central, PyPI, or npmjs.
@@ -67,17 +90,28 @@ Each group checks Lightwell remediated packages first, then Lightwell validated 
 | `exarep-pypi`  | PyPI   | `lightwell-python-remediated`, `lightwell-python-validated` |
 | `exarep-npm`   | npm    | `lightwell-javascript-validated`                            |
 
-The repository URLs follow the pattern `https://artifacts.exarep.com/repository/{group}/`. For PyPI, append `simple/`.
+Clients use stable, provider-neutral URLs. The proxy maps each one to the provider's repository, so the provider can change without any client changes:
 
-Users sign in to Nexus through Keycloak. oauth2-proxy handles the OIDC login and passes the user's identity to Nexus.
+| Ecosystem | URL                                         |
+| :---      | :---                                        |
+| Maven     | `https://artifacts.exarep.com/maven/`       |
+| PyPI      | `https://artifacts.exarep.com/pypi/simple/` |
+| npm       | `https://artifacts.exarep.com/npm/`         |
 
-!!! warning "Command-line access is not available yet"
-    Every request to `artifacts.exarep.com` goes through the browser sign-in, including repository URLs. Maven, pip, and npm cannot use the groups from the command line or from pipelines yet. Non-interactive access is planned alongside OpenShift Pipelines.
+Every request needs a Keycloak access token. Developers get one with a browser sign-in that lasts a working day; pipelines use a service account and fetch a fresh token per run. The [`artifacts-login`](https://github.com/exarep/iac/blob/main/scripts/artifacts-login) command does the sign-in and configures Maven, npm, and pip. See [Getting Started](../development/getting-started.md#artifact-repository).
+
+In the browser, users sign in to Nexus through Keycloak.
 
 ## Secrets Management
 
-Vault at <https://secrets.exarep.com> stores secrets. It unseals automatically with an AWS KMS key (`exarep-vault-unseal`) through the EC2 instance role, so restarts need no manual unseal.
+Vault at <https://secrets.exarep.com> stores secrets. It unseals automatically with AWS KMS, so restarts need no manual unseal.
 
-The root token and recovery key from the first initialization are kept outside Git. The [iac README](https://github.com/exarep/iac#vault-initialization) describes how to use them.
+Users sign in with their Keycloak account, in the UI with the **OIDC** method or from the CLI with `vault login -method=oidc`. Sessions last 8 hours. What you can do depends on your groups:
+
+| Vault policy           | Access                                    |
+| :---                   | :---                                      |
+| `exarep-dev-rw`        | Read and write `secret/dev/`              |
+| `exarep-prod-read`     | Read `secret/prod/`                       |
+| `exarep-secrets-admin` | Read and write everything under `secret/` |
 
 The External Secrets Operator on OpenShift will read application secrets from Vault.

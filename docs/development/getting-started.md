@@ -1,6 +1,24 @@
 # Getting Started
 
-Set up your local development environment to build and run Exarep services.
+Get access to the Exarep environment, then set up your workstation to build and run Exarep services. For every Exarep URL, see [Environment](../platform/environment.md).
+
+## Get Access
+
+1. **Request an account.** Self-registration is turned off. Ask the platform team for an account in the Keycloak `exarep` realm. Your access comes from the groups you are placed in; see [Shared Services](../platform/shared-services.md#identity-provider). Developers get read access to the artifact repository and read/write access to development secrets in Vault.
+2. **Sign in once in a browser** at <https://auth.exarep.com/realms/exarep/account> to confirm your account and set your password.
+3. **Open the artifact repository** at <https://artifacts.exarep.com>. You sign in through Keycloak.
+4. **Set up your build tools** with [`artifacts-login`](#artifact-repository), after installing the prerequisites below.
+5. **Sign in to Vault** at <https://secrets.exarep.com> with the **OIDC** method when you need development secrets. See [Secrets](#secrets).
+
+| What you use        | URL                                                           | How you sign in                |
+| :---                | :---                                                          | :---                           |
+| Account settings    | <https://auth.exarep.com/realms/exarep/account>               | Keycloak username and password |
+| Artifact repository | <https://artifacts.exarep.com>                                | Keycloak, in the browser       |
+| Build tools         | `/maven/`, `/pypi/simple/`, `/npm/` on `artifacts.exarep.com` | Token from `artifacts-login`   |
+| Secrets             | <https://secrets.exarep.com>                                  | Keycloak, with the OIDC method |
+
+!!! note
+    Never put passwords or tokens in source code, Git, or chat. `artifacts-login` stores your token in files readable only by you, and the token expires after a working day.
 
 ## Prerequisites
 
@@ -19,16 +37,41 @@ npm install -g @angular/cli
 
 ## Artifact Repository
 
-All dependencies come from the Exarep artifact repository, which proxies Red Hat Lightwell:
+All dependencies come from the Exarep artifact repository, which proxies Red Hat Lightwell. Sign in once per working day with `artifacts-login`. It opens a browser sign-in through Keycloak, then configures Maven, npm, and pip:
 
-| Ecosystem | Repository URL                                                |
-| :---      | :---                                                          |
-| Maven     | `https://artifacts.exarep.com/repository/exarep-maven/`       |
-| PyPI      | `https://artifacts.exarep.com/repository/exarep-pypi/simple/` |
-| npm       | `https://artifacts.exarep.com/repository/exarep-npm/`         |
+```bash
+mkdir -p ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/exarep/iac/main/scripts/artifacts-login -o ~/.local/bin/artifacts-login
+chmod +x ~/.local/bin/artifacts-login
+artifacts-login
+```
 
-!!! warning
-    Command-line access for Maven, pip, and npm is not available yet. Repository URLs currently require a browser sign-in through Keycloak. See [Shared Services](../platform/shared-services.md#artifact-repository).
+Run `artifacts-login` again when the token expires (after about 8 hours). Builds then resolve dependencies through these URLs:
+
+| Ecosystem | URL                                         | Configured in                           |
+| :---      | :---                                        | :---                                    |
+| Maven     | `https://artifacts.exarep.com/maven/`       | `~/.m2/settings.xml`                    |
+| PyPI      | `https://artifacts.exarep.com/pypi/simple/` | `~/.config/pip/pip.conf` and `~/.netrc` |
+| npm       | `https://artifacts.exarep.com/npm/`         | `~/.npmrc`                              |
+
+!!! warning "Only packages that Lightwell provides are available"
+    The artifact repository has no public upstream, so a package that Red Hat Lightwell does not provide returns `404`. Lightwell does not cover everything yet: some Maven plugins (for example `maven-dependency-plugin`) and Quarkus artifacts are not available today. If a build needs a missing package, ask the platform team.
+
+??? info "Keeping your own Maven settings.xml"
+    `artifacts-login` never overwrites a `settings.xml` it did not create. It always writes `~/.m2/settings-exarep.xml`, which you can pass with `mvn -s ~/.m2/settings-exarep.xml` or merge into your own file. The Maven configuration mirrors every repository (`*`) to the Exarep URL and sends the token as an `Authorization: Bearer` header.
+
+## Secrets
+
+Development secrets live in Vault under `secret/dev/`; members of `developers`, `ops`, and `platform-engineers` can read and write them. Sign in with your Keycloak account from the [Vault CLI](https://developer.hashicorp.com/vault/install):
+
+```bash
+export VAULT_ADDR=https://secrets.exarep.com
+vault login -method=oidc
+vault kv put secret/dev/my-service db-password=example
+vault kv get secret/dev/my-service
+```
+
+`vault login` opens a browser sign-in and keeps the session for 8 hours. Never copy secrets into source code or Git; read them from Vault at runtime.
 
 ## Clone Repositories
 
