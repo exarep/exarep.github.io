@@ -1,12 +1,13 @@
 # Shared Services
 
-Shared services are the company-wide services that run outside OpenShift: identity, artifacts, and secrets. For every Exarep URL in one place, see [Environment](environment.md). They run as containers on a single services host in AWS, behind a TLS proxy that routes by hostname on port 443. The [iac](https://github.com/exarep/iac) repository provisions and configures all of them with Ansible.
+Shared services are the company-wide services that run outside OpenShift: identity, the user directory, artifacts, and secrets. For every Exarep URL in one place, see [Environment](environment.md). Identity, artifacts, and secrets run as containers on a single services host in AWS, behind a TLS proxy that routes by hostname on port 443. The user directory, Red Hat IdM, runs on its own host. The [iac](https://github.com/exarep/iac) repository provisions and configures all of them with Ansible.
 
 ## Services
 
 | Service             | URL                               | Implementation                               | Status  |
 | :---                | :---                              | :---                                         | :---    |
 | Identity Provider   | <https://auth.exarep.com>         | Keycloak, realm `exarep`                     | Running |
+| User Directory      | <https://directory.exarep.com>    | Red Hat IdM                                  | Running |
 | Artifact Repository | <https://artifacts.exarep.com>    | Sonatype Nexus Repository, Red Hat Lightwell | Running |
 | Secrets Management  | <https://secrets.exarep.com>      | HashiCorp Vault                              | Running |
 | PKI with ACME       | <https://certificates.exarep.com> | HashiCorp Vault                              | Planned |
@@ -33,6 +34,12 @@ graph LR
         KC --> PG[(PostgreSQL)]
     end
 
+    subgraph Directory host - directory.exarep.com
+        IDM[Red Hat IdM]
+    end
+
+    KC -->|LDAPS, private network| IDM
+    NEXUS -->|LDAPS, private network| IDM
     OP -.->|OIDC| KC
     NEXUS -->|1. Proxy| LW[Red Hat Lightwell]
     NEXUS -->|2. Maven only| RHGA[Red Hat Maven repository]
@@ -40,12 +47,12 @@ graph LR
     VAULT -->|Auto-unseal| KMS[AWS KMS]
 ```
 
-| Component    | Detail                                                                                       |
-| :---         | :---                                                                                         |
-| Compute      | RHEL 9 EC2 instance in `us-east-2`, Podman containers                                        |
-| Proxy        | Caddy, routing by hostname on port 443                                                       |
-| DNS          | Route53 hosted zone; Cloudflare A records point to the host's Elastic IP                     |
-| Provisioning | `pb-services-host.yaml` and `pb-services-stack.yaml` in [iac](https://github.com/exarep/iac) |
+| Component    | Detail                                                                                                                                       |
+| :---         | :---                                                                                                                                         |
+| Compute      | RHEL 9 EC2 instances in `us-east-2`: the services host (Podman containers) and the directory host (Red Hat IdM)                              |
+| Proxy        | Caddy, routing by hostname on port 443                                                                                                       |
+| DNS          | Route53 hosted zone; Cloudflare A records point to each host's Elastic IP                                                                    |
+| Provisioning | `pb-services-host.yaml`, `pb-directory-host.yaml`, `pb-directory.yaml`, and `pb-services-stack.yaml` in [iac](https://github.com/exarep/iac) |
 
 ## Identity Provider
 
@@ -55,9 +62,9 @@ Keycloak at <https://auth.exarep.com> is the OIDC provider for Exarep. The realm
 https://auth.exarep.com/realms/exarep
 ```
 
-Shared services and applications authenticate against this realm.
+Shared services and applications authenticate against this realm. Keycloak does not store users itself: it reads users and groups from the [user directory](#user-directory) read-only.
 
-The realm includes example users for each persona:
+The directory includes example users for each persona:
 
 | Username  | Name           | Persona             |
 | :---      | :---           | :---                |
@@ -71,7 +78,7 @@ The realm includes example users for each persona:
 
 The example users are for demonstrations. Their passwords are not published; ask the platform team for access.
 
-Access is granted through Keycloak groups, not individual accounts. Tokens carry a `groups` claim, and each service maps groups to its own permissions:
+Access is granted through directory groups, not individual accounts. Tokens carry a `groups` claim, and each service maps groups to its own permissions:
 
 | Group                | Members             | Nexus role     | Vault policies                      |
 | :---                 | :---                | :---           | :---                                |
@@ -79,6 +86,21 @@ Access is granted through Keycloak groups, not individual accounts. Tokens carry
 | `ops`                | Olivia              | `exarep-read`  | `exarep-dev-rw`, `exarep-prod-read` |
 | `platform-engineers` | Priya               | `exarep-admin` | `exarep-secrets-admin`              |
 | `leadership`         | Mary, Dana, Vanessa | `exarep-read`  | none                                |
+
+## User Directory
+
+Red Hat IdM at <https://directory.exarep.com> is the user directory: people, passwords, and group membership live here.
+
+| Setting        | Value              |
+| :---           | :---               |
+| IdM domain     | `exarep.com`       |
+| Kerberos realm | `EXAREP.COM`       |
+| LDAP base DN   | `dc=exarep,dc=com` |
+
+- Keycloak federates IdM read-only over LDAPS, so every sign-in checks the IdM password. Only the access groups above reach tokens.
+- Nexus reads the same groups through its LDAP realm, so artifact repository roles follow group membership with no per-user setup.
+- LDAPS is reachable only from the services host. The web UI is public; change your password there.
+- The web UI uses a certificate from the IdM certificate authority. Browsers warn until you trust the CA certificate at <https://directory.exarep.com/ipa/config/ca.crt>.
 
 ## Artifact Repository
 
@@ -104,7 +126,7 @@ Clients use stable, provider-neutral URLs. The proxy maps each one to the provid
 
 Every request needs a Keycloak access token. Developers get one with a browser sign-in that lasts a working day; pipelines use a service account and fetch a fresh token per run. The [`artifacts-login`](https://github.com/exarep/iac/blob/main/scripts/artifacts-login) command does the sign-in and configures Maven, npm, and pip. See [Getting Started](../development/getting-started.md#artifact-repository).
 
-In the browser, users sign in to Nexus through Keycloak.
+In the browser, users sign in to Nexus through Keycloak. Nexus roles come from directory groups.
 
 ## Secrets Management
 

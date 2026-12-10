@@ -4,18 +4,19 @@ Get access to the Exarep environment, then set up your workstation to build and 
 
 ## Get Access
 
-1. **Request an account.** Self-registration is turned off. Ask the platform team for an account in the Keycloak `exarep` realm. Your access comes from the groups you are placed in; see [Shared Services](../platform/shared-services.md#identity-provider). Developers get read access to the artifact repository and read/write access to development secrets in Vault.
-2. **Sign in once in a browser** at <https://auth.exarep.com/realms/exarep/account> to confirm your account and set your password.
+1. **Request an account.** Self-registration is turned off. Ask the platform team for an account in the Red Hat IdM user directory. Your access comes from the groups you are placed in; see [Shared Services](../platform/shared-services.md#identity-provider). Developers get read access to the artifact repository and read/write access to development secrets in Vault.
+2. **Change your password** in the user directory at <https://directory.exarep.com>. Keycloak checks every sign-in against it. The page uses the IdM certificate authority; see [Shared Services](../platform/shared-services.md#user-directory).
 3. **Open the artifact repository** at <https://artifacts.exarep.com>. You sign in through Keycloak.
 4. **Set up your build tools** with [`artifacts-login`](#artifact-repository), after installing the prerequisites below.
 5. **Sign in to Vault** at <https://secrets.exarep.com> with the **OIDC** method when you need development secrets. See [Secrets](#secrets).
 
-| What you use        | URL                                                           | How you sign in                |
-| :---                | :---                                                          | :---                           |
-| Account settings    | <https://auth.exarep.com/realms/exarep/account>               | Keycloak username and password |
-| Artifact repository | <https://artifacts.exarep.com>                                | Keycloak, in the browser       |
-| Build tools         | `/maven/`, `/pypi/simple/`, `/npm/` on `artifacts.exarep.com` | Token from `artifacts-login`   |
-| Secrets             | <https://secrets.exarep.com>                                  | Keycloak, with the OIDC method |
+| What you use        | URL                                                           | How you sign in                 |
+| :---                | :---                                                          | :---                            |
+| Password            | <https://directory.exarep.com>                                | Directory username and password |
+| Account settings    | <https://auth.exarep.com/realms/exarep/account>               | Keycloak username and password  |
+| Artifact repository | <https://artifacts.exarep.com>                                | Keycloak, in the browser        |
+| Build tools         | `/maven/`, `/pypi/simple/`, `/npm/` on `artifacts.exarep.com` | Token from `artifacts-login`    |
+| Secrets             | <https://secrets.exarep.com>                                  | Keycloak, with the OIDC method  |
 
 !!! note
     Never put passwords or tokens in source code, Git, or chat. `artifacts-login` stores your token in files readable only by you, and the token expires after a working day.

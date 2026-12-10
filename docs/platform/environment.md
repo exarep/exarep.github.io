@@ -9,6 +9,7 @@ Company-wide services that run outside OpenShift. See [Shared Services](shared-s
 | Service             | URL                               | Implementation                               | Status  |
 | :---                | :---                              | :---                                         | :---    |
 | Identity Provider   | <https://auth.exarep.com>         | Keycloak, realm `exarep`                     | Running |
+| User Directory      | <https://directory.exarep.com>    | Red Hat IdM                                  | Running |
 | Artifact Repository | <https://artifacts.exarep.com>    | Sonatype Nexus Repository, Red Hat Lightwell | Running |
 | Secrets Management  | <https://secrets.exarep.com>      | HashiCorp Vault                              | Running |
 | PKI with ACME       | <https://certificates.exarep.com> | HashiCorp Vault                              | Planned |

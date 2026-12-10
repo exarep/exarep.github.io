@@ -24,6 +24,7 @@ graph TB
 
     subgraph Shared Services
         KC[Keycloak<br/>auth.exarep.com]
+        IDM[Red Hat IdM<br/>directory.exarep.com]
         NEXUS[Nexus<br/>artifacts.exarep.com]
         VAULT[Vault<br/>secrets.exarep.com]
     end
@@ -44,9 +45,10 @@ graph TB
     PIPELINES --> NEXUS
     NEXUS --> LW
     NEXUS --> MVN
+    KC --> IDM
 ```
 
-Identity, artifacts, and secrets run outside the clusters as [shared services](shared-services.md).
+Identity, the user directory, artifacts, and secrets run outside the clusters as [shared services](shared-services.md).
 
 ## Cluster Topology
 

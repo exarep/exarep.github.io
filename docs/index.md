@@ -52,7 +52,7 @@ Exarep uses this domain to provide a complete, working example of:
 | Orchestration | Red Hat OpenShift                            |
 | GitOps        | OpenShift GitOps (Argo CD)                   |
 | CI/CD         | OpenShift Pipelines (Tekton)                 |
-| Identity      | Keycloak (OIDC)                              |
+| Identity      | Keycloak (OIDC), Red Hat IdM                 |
 | Artifacts     | Sonatype Nexus Repository, Red Hat Lightwell |
 | Service Mesh  | Red Hat Service Mesh                         |
 | Secrets       | HashiCorp Vault, External Secrets Operator   |
@@ -66,5 +66,6 @@ Company-wide services run outside OpenShift and share the `exarep.com` domain. S
 | Service             | URL                            |
 | :---                | :---                           |
 | Identity Provider   | <https://auth.exarep.com>      |
+| User Directory      | <https://directory.exarep.com> |
 | Artifact Repository | <https://artifacts.exarep.com> |
 | Secrets Management  | <https://secrets.exarep.com>   |
