@@ -17,7 +17,7 @@ Shared services are the company-wide services that run outside OpenShift: identi
 - **Single domain.** Every endpoint, internal or external, uses `exarep.com`. There is no separate internal domain.
 - **OIDC everywhere.** Access goes through the Keycloak `exarep` realm.
 - **Encrypted everywhere.** Caddy terminates TLS for every hostname with automatically issued certificates.
-- **Trusted dependencies only.** The artifact repository proxies Red Hat Lightwell and nothing else.
+- **Trusted dependencies first.** The artifact repository serves Red Hat Lightwell first. For Maven, Red Hat's Maven repository and then Maven Central fill what Lightwell lacks.
 
 ## Services Host
 
@@ -34,7 +34,9 @@ graph LR
     end
 
     OP -.->|OIDC| KC
-    NEXUS -->|Proxy| LW[Red Hat Lightwell]
+    NEXUS -->|1. Proxy| LW[Red Hat Lightwell]
+    NEXUS -->|2. Maven only| RHGA[Red Hat Maven repository]
+    NEXUS -->|3. Maven only| CENTRAL[Maven Central]
     VAULT -->|Auto-unseal| KMS[AWS KMS]
 ```
 
@@ -80,15 +82,17 @@ Access is granted through Keycloak groups, not individual accounts. Tokens carry
 
 ## Artifact Repository
 
-Nexus at <https://artifacts.exarep.com> is the single artifact repository for every Exarep project. It proxies [Red Hat Lightwell](https://www.redhat.com/en/lightwell) only. Lightwell provides remediated and validated open source packages that are digitally signed and ship with SBOMs (software bills of materials). There are no public upstreams such as Maven Central, PyPI, or npmjs.
+Nexus at <https://artifacts.exarep.com> is the single artifact repository for every Exarep project. It proxies [Red Hat Lightwell](https://www.redhat.com/en/lightwell) first. Lightwell provides remediated and validated open source packages that are digitally signed and ship with SBOMs (software bills of materials).
 
-Each group checks Lightwell remediated packages first, then Lightwell validated packages:
+Lightwell alone cannot build a Maven project: it lacks the plugins Maven uses by default and many parent POMs. The Maven group therefore falls back to the [Red Hat Maven repository](https://maven.repository.redhat.com/ga/), which also carries the Red Hat build of Quarkus, and then to Maven Central. PyPI and npm use Lightwell only.
 
-| Group          | Format | Members, in order                                           |
-| :---           | :---   | :---                                                        |
-| `exarep-maven` | Maven  | `lightwell-java-remediated`, `lightwell-java-validated`     |
-| `exarep-pypi`  | PyPI   | `lightwell-python-remediated`, `lightwell-python-validated` |
-| `exarep-npm`   | npm    | `lightwell-javascript-validated`                            |
+Each group serves the first member that has the package:
+
+| Group          | Format | Members, in order                                                                           |
+| :---           | :---   | :---                                                                                        |
+| `exarep-maven` | Maven  | `lightwell-java-remediated`, `lightwell-java-validated`, `redhat-maven-ga`, `central-maven` |
+| `exarep-pypi`  | PyPI   | `lightwell-python-remediated`, `lightwell-python-validated`                                 |
+| `exarep-npm`   | npm    | `lightwell-javascript-validated`                                                            |
 
 Clients use stable, provider-neutral URLs. The proxy maps each one to the provider's repository, so the provider can change without any client changes:
 

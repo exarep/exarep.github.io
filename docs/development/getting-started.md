@@ -37,7 +37,7 @@ npm install -g @angular/cli
 
 ## Artifact Repository
 
-All dependencies come from the Exarep artifact repository, which proxies Red Hat Lightwell. Sign in once per working day with `artifacts-login`. It opens a browser sign-in through Keycloak, then configures Maven, npm, and pip:
+All dependencies come from the Exarep artifact repository, which serves Red Hat Lightwell packages first. Sign in once per working day with `artifacts-login`. It opens a browser sign-in through Keycloak, then configures Maven, npm, and pip:
 
 ```bash
 mkdir -p ~/.local/bin
@@ -54,8 +54,14 @@ Run `artifacts-login` again when the token expires (after about 8 hours). Builds
 | PyPI      | `https://artifacts.exarep.com/pypi/simple/` | `~/.config/pip/pip.conf` and `~/.netrc` |
 | npm       | `https://artifacts.exarep.com/npm/`         | `~/.npmrc`                              |
 
-!!! warning "Only packages that Lightwell provides are available"
-    The artifact repository has no public upstream, so a package that Red Hat Lightwell does not provide returns `404`. Lightwell does not cover everything yet: some Maven plugins (for example `maven-dependency-plugin`) and Quarkus artifacts are not available today. If a build needs a missing package, ask the platform team.
+!!! info "Where packages come from"
+    Every ecosystem checks Red Hat Lightwell first. Maven then falls back to the Red Hat Maven repository and Maven Central, so standard Maven builds work with no plugin pinning. PyPI and npm use Lightwell only: a package that Lightwell does not provide returns `404`, so ask the platform team if a build needs one.
+
+!!! note "Pin Maven versions"
+    The Maven group merges version lists from every upstream, so version ranges and `LATEST` can pick a version that only Maven Central has. Use exact versions so Lightwell builds win where they exist. The first build that needs a new artifact is slower while the artifact repository caches it.
+
+!!! tip "Quarkus"
+    Use the Red Hat build of Quarkus: platform group `com.redhat.quarkus.platform` with a `*.redhat-*` version, for example `3.40.1.redhat-00004`.
 
 ??? info "Keeping your own Maven settings.xml"
     `artifacts-login` never overwrites a `settings.xml` it did not create. It always writes `~/.m2/settings-exarep.xml`, which you can pass with `mvn -s ~/.m2/settings-exarep.xml` or merge into your own file. The Maven configuration mirrors every repository (`*`) to the Exarep URL and sends the token as an `Authorization: Bearer` header.

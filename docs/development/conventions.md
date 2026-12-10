@@ -139,7 +139,8 @@ public class CustomerEntity extends PanacheEntityBase {
 
 - Resolve every dependency through the Exarep artifact repository at `https://artifacts.exarep.com`
 - Do not configure public repositories such as Maven Central, PyPI, or npmjs in builds
-- The artifact repository proxies Red Hat Lightwell only; see [Shared Services](../platform/shared-services.md#artifact-repository)
+- Use exact dependency versions, not ranges or `LATEST`
+- The artifact repository serves Red Hat Lightwell first, with Red Hat's Maven repository and Maven Central as Maven fallbacks; see [Shared Services](../platform/shared-services.md#artifact-repository)
 
 ## Git Conventions
 

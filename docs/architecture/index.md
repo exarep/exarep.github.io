@@ -87,7 +87,7 @@ graph TB
 :   AWS infrastructure is provisioned and configured with Ansible from the `iac` repository, ensuring repeatable and auditable environments.
 
 **Trusted Supply Chain**
-:   Dependencies come only from the Exarep artifact repository, which proxies Red Hat Lightwell. Builds never pull directly from public repositories.
+:   Dependencies come only from the Exarep artifact repository, which serves Red Hat Lightwell first. Builds never pull directly from any other repository.
 
 ## Communication Patterns
 

@@ -32,6 +32,7 @@ graph TB
         GH[GitHub]
         ERCOT[ERCOT]
         LW[Red Hat Lightwell]
+        MVN[Red Hat Maven and Maven Central]
     end
 
     GITOPS --> DEV
@@ -42,6 +43,7 @@ graph TB
     ESO --> VAULT
     PIPELINES --> NEXUS
     NEXUS --> LW
+    NEXUS --> MVN
 ```
 
 Identity, artifacts, and secrets run outside the clusters as [shared services](shared-services.md).

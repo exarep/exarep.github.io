@@ -17,7 +17,7 @@ description: Here's the high level of what's important and what's not
 
 - As a platform engineer, I need to provide a single artifact repository to support all of the company's projects.
   - Developers and build pipelines should be restricted from accessing any external or unapproved artifact repositories. 
-  - Use Red Hat Lightwell for every dependency it covers. For now, Lightwell repositories are the only upstream; there are no public repositories. 
+  - Use Red Hat Lightwell for every dependency it covers. Maven falls back to the Red Hat Maven repository, then Maven Central, for what Lightwell lacks; PyPI and npm use Lightwell only.
 - As a platform engineer, I want to provide a single set of build and test pipelines for projects. They should be accessed using a single pipeline callback endpoint. 
 
 ### Services
