@@ -17,7 +17,7 @@ Shared services are the company-wide services that run outside OpenShift: identi
 
 - **Single domain.** Every endpoint, internal or external, uses `exarep.com`. There is no separate internal domain.
 - **OIDC everywhere.** Access goes through the Keycloak `exarep` realm.
-- **Encrypted everywhere.** Caddy terminates TLS for every hostname with automatically issued certificates.
+- **Encrypted everywhere.** Every public hostname has a Let's Encrypt certificate that renews automatically: Caddy on the services host, certbot on the directory host.
 - **Trusted dependencies first.** The artifact repository serves Red Hat Lightwell first. For Maven, Red Hat's Maven repository and then Maven Central fill what Lightwell lacks.
 
 ## Services Host
@@ -50,7 +50,7 @@ graph LR
 | Component    | Detail                                                                                                                                       |
 | :---         | :---                                                                                                                                         |
 | Compute      | RHEL 9 EC2 instances in `us-east-2`: the services host (Podman containers) and the directory host (Red Hat IdM)                              |
-| Proxy        | Caddy, routing by hostname on port 443                                                                                                       |
+| Proxy        | Caddy, routing by hostname on port 443, with Let's Encrypt certificates                                                                      |
 | DNS          | Route53 hosted zone; Cloudflare A records point to each host's Elastic IP                                                                    |
 | Provisioning | `pb-services-host.yaml`, `pb-directory-host.yaml`, `pb-directory.yaml`, and `pb-services-stack.yaml` in [iac](https://github.com/exarep/iac) |
 
@@ -99,8 +99,7 @@ Red Hat IdM at <https://directory.exarep.com> is the user directory: people, pas
 
 - Keycloak federates IdM read-only over LDAPS, so every sign-in checks the IdM password. Only the access groups above reach tokens.
 - Nexus reads the same groups through its LDAP realm, so artifact repository roles follow group membership with no per-user setup.
-- LDAPS is reachable only from the services host. The web UI is public; change your password there.
-- The web UI uses a certificate from the IdM certificate authority. Browsers warn until you trust the CA certificate at <https://directory.exarep.com/ipa/config/ca.crt>.
+- LDAPS is reachable only from the services host and uses a certificate from the IdM certificate authority. The web UI is public, with a Let's Encrypt certificate; change your password there.
 
 ## Artifact Repository
 

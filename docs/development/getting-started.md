@@ -5,7 +5,7 @@ Get access to the Exarep environment, then set up your workstation to build and 
 ## Get Access
 
 1. **Request an account.** Self-registration is turned off. Ask the platform team for an account in the Red Hat IdM user directory. Your access comes from the groups you are placed in; see [Shared Services](../platform/shared-services.md#identity-provider). Developers get read access to the artifact repository and read/write access to development secrets in Vault.
-2. **Change your password** in the user directory at <https://directory.exarep.com>. Keycloak checks every sign-in against it. The page uses the IdM certificate authority; see [Shared Services](../platform/shared-services.md#user-directory).
+2. **Change your password** in the user directory at <https://directory.exarep.com>. Keycloak checks every sign-in against it. See [Shared Services](../platform/shared-services.md#user-directory).
 3. **Open the artifact repository** at <https://artifacts.exarep.com>. You sign in through Keycloak.
 4. **Set up your build tools** with [`artifacts-login`](#artifact-repository), after installing the prerequisites below.
 5. **Sign in to Vault** at <https://secrets.exarep.com> with the **OIDC** method when you need development secrets. See [Secrets](#secrets).
