@@ -9,6 +9,7 @@ Get access to the Exarep environment, then set up your workstation to build and 
 3. **Open the artifact repository** at <https://artifacts.exarep.com>. You sign in through Keycloak.
 4. **Set up your build tools** with [`artifacts-login`](#artifact-repository), after installing the prerequisites below.
 5. **Sign in to Vault** at <https://secrets.exarep.com> with the **OIDC** method when you need development secrets. See [Secrets](#secrets).
+6. **Sign in to your workstation** with your Exarep account, if the platform team has set it up. See [Workstation Sign-in](#workstation-sign-in).
 
 | What you use        | URL                                                           | How you sign in                 |
 | :---                | :---                                                          | :---                            |
@@ -20,6 +21,42 @@ Get access to the Exarep environment, then set up your workstation to build and 
 
 !!! note
     Never put passwords or tokens in source code, Git, or chat. `artifacts-login` stores your token in files readable only by you, and the token expires after a working day.
+
+## Workstation Sign-in
+
+Fedora (42 or later) and RHEL 10 workstations can sign in with your Exarep account through Keycloak, with no domain join. The workstation only needs to reach <https://auth.exarep.com>.
+
+!!! warning "Technology Preview"
+    Workstation sign-in uses SSSD's identity provider support, which Red Hat ships as a Technology Preview in RHEL 10.
+
+When you sign in at a console, over SSH, or with `su`, the workstation shows a link:
+
+```
+Authenticate at "https://auth.exarep.com/realms/exarep/device?user_code=ABCD-EFGH".
+Press ENTER to continue.
+```
+
+1. Open the link on any device, for example your phone.
+2. Sign in with your username, password, and a one-time code from an authenticator app such as FreeOTP or Google Authenticator. The first time, Keycloak shows a QR code to set up the app.
+3. Approve the sign-in, then press ENTER on the workstation.
+
+Every workstation sign-in asks for the one-time code, even if you are already signed in to Keycloak in the browser.
+
+| Group                | Workstation access    |
+| :---                 | :---                  |
+| `developers`         | Sign in               |
+| `ops`                | Sign in               |
+| `platform-engineers` | Sign in and `sudo`    |
+| `leadership`         | No                    |
+
+`sudo` asks for another approval through the same link flow.
+
+Things to know:
+
+- **No offline sign-in.** Each sign-in needs Keycloak, so keep a local account on the workstation for emergencies.
+- **Home directories** are created at your first sign-in, under `/home/<username>`.
+- **Login screen:** GNOME can offer web sign-in on the login screen next to the password; Exarep has not verified this yet with identity provider accounts. Console, SSH, and `su` sign-in work.
+- **Setup:** the platform team runs `pb-workstation.yaml` from [iac](https://github.com/exarep/iac) against the workstation.
 
 ## Prerequisites
 

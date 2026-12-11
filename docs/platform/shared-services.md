@@ -99,6 +99,7 @@ Red Hat IdM at <https://directory.exarep.com> is the user directory: people, pas
 
 - Keycloak federates IdM read-only over LDAPS, so every sign-in checks the IdM password. Only the access groups above reach tokens.
 - Nexus reads the same groups through its LDAP realm, so artifact repository roles follow group membership with no per-user setup.
+- Workstations sign in through Keycloak with SSSD, using a one-time code on every sign-in. They need no domain join and no access to IdM. See [Workstation Sign-in](../development/getting-started.md#workstation-sign-in).
 - LDAPS is reachable only from the services host and uses a certificate from the IdM certificate authority. The web UI is public, with a Let's Encrypt certificate; change your password there.
 
 ## Artifact Repository
