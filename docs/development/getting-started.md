@@ -78,8 +78,7 @@ npm install -g @angular/cli
 All dependencies come from the Exarep artifact repository, which serves Red Hat Lightwell packages first. Sign in once per working day with `artifacts-login`. It opens a browser sign-in through Keycloak, then configures Maven, npm, and pip:
 
 ```bash
-mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/exarep/iac/main/scripts/artifacts-login -o ~/.local/bin/artifacts-login
+curl -fsSL --create-dirs https://raw.githubusercontent.com/exarep/iac/main/scripts/artifacts-login -o ~/.local/bin/artifacts-login
 chmod +x ~/.local/bin/artifacts-login
 artifacts-login
 ```
@@ -93,16 +92,155 @@ Run `artifacts-login` again when the token expires (after about 8 hours). Builds
 | npm       | `https://artifacts.exarep.com/npm/`         | `~/.npmrc`                              |
 
 !!! info "Where packages come from"
-    Every ecosystem checks Red Hat Lightwell first. Maven then falls back to the Red Hat Maven repository and Maven Central, so standard Maven builds work with no plugin pinning. PyPI and npm use Lightwell only: a package that Lightwell does not provide returns `404`, so ask the platform team if a build needs one.
-
-!!! note "Pin Maven versions"
-    The Maven group merges version lists from every upstream, so version ranges and `LATEST` can pick a version that only Maven Central has. Use exact versions so Lightwell builds win where they exist. The first build that needs a new artifact is slower while the artifact repository caches it.
-
-!!! tip "Quarkus"
-    Use the Red Hat build of Quarkus: platform group `com.redhat.quarkus.platform` with a `*.redhat-*` version, for example `3.40.1.redhat-00004`.
+    Every ecosystem checks Red Hat Lightwell first. Maven then falls back to the Red Hat Maven repository and Maven Central, so standard Maven builds work with no extra repositories. PyPI and npm use Lightwell only: a package that Lightwell does not provide returns `404`, so ask the platform team if a build needs one.
 
 ??? info "Keeping your own Maven settings.xml"
     `artifacts-login` never overwrites a `settings.xml` it did not create. It always writes `~/.m2/settings-exarep.xml`, which you can pass with `mvn -s ~/.m2/settings-exarep.xml` or merge into your own file. The Maven configuration mirrors every repository (`*`) to the Exarep URL and sends the token as an `Authorization: Bearer` header.
+
+### Maven Projects
+
+A Maven project needs no repository configuration. `artifacts-login` writes a mirror for every repository (`*`) into `~/.m2/settings.xml`, so leave `<repositories>` and `<pluginRepositories>` out of the POM. The `central` repository you see in `mvn help:effective-pom` comes from Maven's built-in super POM, and the mirror redirects it too.
+
+Check that the mirror is active:
+
+```bash
+mvn help:effective-settings | grep -A4 '<mirror>'
+```
+
+The output shows the `exarep` mirror with `https://artifacts.exarep.com/maven/`. Build logs then read `Downloading from exarep:`. If they read `Downloading from central:`, run `artifacts-login` again or merge `~/.m2/settings-exarep.xml` into your own settings file.
+
+#### Pin every version
+
+The Maven group merges version lists from all its upstreams, so version ranges, `LATEST`, and `RELEASE` can pick a version that only Maven Central has. Use exact versions for dependencies, parent POMs, and plugins. Maven's default plugin versions change with the Maven release, so declare them in `<pluginManagement>`:
+
+```xml
+<properties>
+  <maven.compiler.release>25</maven.compiler.release>
+  <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+</properties>
+
+<build>
+  <pluginManagement>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.4.1</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-clean-plugin</artifactId>
+        <version>3.2.0</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-install-plugin</artifactId>
+        <version>3.1.2</version>
+      </plugin>
+    </plugins>
+  </pluginManagement>
+</build>
+```
+
+The first build that needs a new artifact is slower while the artifact repository caches it.
+
+#### Use Lightwell remediated versions
+
+Lightwell remediated builds have their own version strings with an `rhlw` qualifier. The group order only decides which repository serves a version that several repositories share, so a remediated jar is used only when the POM asks for its exact version. For example:
+
+| Artifact                                      | Remediated version        | Upstream version |
+| :---                                          | :---                      | :---             |
+| `com.fasterxml.jackson.core:jackson-databind` | `2.18.0.rhlw-00010`       | `2.18.0`         |
+| `org.apache.commons:commons-lang3`            | `3.17.0.rhlw-00013`       | `3.17.0`         |
+| `com.google.guava:guava`                      | `33.5.0.jre-rhlw-00001`   | `33.5.0-jre`     |
+| `io.netty:netty-codec-http`                   | `4.2.13.Final-rhlw-00014` | `4.2.13.Final`   |
+
+If a POM asks for `jackson-databind:2.18.0`, the remediated repository has no such version, and the build gets the upstream jar. Within one upstream version, the highest `rhlw-NNNNN` number is the latest rebuild.
+
+1. List the versions available for an artifact, using the token `artifacts-login` saved:
+
+    ```bash
+    curl -s -H "Authorization: Bearer $(cat ~/.config/exarep/artifacts-token)" \
+      https://artifacts.exarep.com/maven/com/fasterxml/jackson/core/jackson-databind/maven-metadata.xml \
+      | grep rhlw
+    ```
+
+2. List remediated versions for every dependency in the project. The ignore pattern hides every version without `rhlw`:
+
+    ```bash
+    mvn org.codehaus.mojo:versions-maven-plugin:2.18.0:display-dependency-updates \
+      -Dmaven.version.ignore='(?!.*rhlw).*'
+    ```
+
+    Treat the output as a list to choose from. The newest remediated build can be on a different major line from the one you use.
+
+3. Pin the remediated versions in `<dependencyManagement>`. This also covers transitive dependencies, which is where most vulnerable jars come from:
+
+    ```xml
+    <dependencyManagement>
+      <dependencies>
+        <dependency>
+          <groupId>com.fasterxml.jackson.core</groupId>
+          <artifactId>jackson-databind</artifactId>
+          <version>2.18.0.rhlw-00010</version>
+        </dependency>
+      </dependencies>
+    </dependencyManagement>
+    ```
+
+    When the project imports a BOM, such as the Quarkus BOM, put these entries before the import. The first declaration wins.
+
+4. Check what the build resolved. Every line in this output came from somewhere other than the remediated repository:
+
+    ```bash
+    mvn dependency:list | grep -v rhlw
+    ```
+
+#### Quarkus
+
+Use the Red Hat build of Quarkus: platform group `com.redhat.quarkus.platform` with a `*.redhat-*` version.
+
+```xml
+<properties>
+  <quarkus.platform.group-id>com.redhat.quarkus.platform</quarkus.platform.group-id>
+  <quarkus.platform.version>3.40.1.redhat-00004</quarkus.platform.version>
+</properties>
+
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>${quarkus.platform.group-id}</groupId>
+      <artifactId>quarkus-bom</artifactId>
+      <version>${quarkus.platform.version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+Use the same group and version for `quarkus-maven-plugin`.
+
+#### Pipelines, the Maven wrapper, and publishing
+
+- **Pipelines** sign in with the pipeline client. Keep the secret in the pipeline's secret store or Vault, never in the repository:
+
+    ```bash
+    EXAREP_ARTIFACTS_CLIENT_SECRET=... artifacts-login --pipeline --tools maven
+    mvn -B package
+    ```
+
+- **The Maven wrapper** (`./mvnw`) downloads Maven itself from the `distributionUrl` in `.mvn/wrapper/maven-wrapper.properties`, not through the mirror. Dependencies and plugins still come through the artifact repository.
+- **Publishing** your own artifacts with `mvn deploy` is not available yet: the artifact repository has no hosted repository, and pipeline tokens are read-only.
 
 ## Secrets
 

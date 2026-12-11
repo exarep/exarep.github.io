@@ -47,12 +47,12 @@ graph LR
     VAULT -->|Auto-unseal| KMS[AWS KMS]
 ```
 
-| Component    | Detail                                                                                                                                       |
-| :---         | :---                                                                                                                                         |
-| Compute      | RHEL 9 EC2 instances in `us-east-2`: the services host (Podman containers) and the directory host (Red Hat IdM)                              |
-| Proxy        | Caddy, routing by hostname on port 443, with Let's Encrypt certificates                                                                      |
-| DNS          | Route53 hosted zone; Cloudflare A records point to each host's Elastic IP                                                                    |
-| Provisioning | `pb-services-host.yaml`, `pb-directory-host.yaml`, `pb-directory.yaml`, and `pb-services-stack.yaml` in [iac](https://github.com/exarep/iac) |
+| Component    | Detail                                                                                                                                                                                                 |
+| :---         | :---                                                                                                                                                                                                   |
+| Compute      | RHEL 9 EC2 instances in `us-east-2`: the services host (Podman containers) and the directory host (Red Hat IdM)                                                                                        |
+| Proxy        | Caddy, routing by hostname on port 443, with Let's Encrypt certificates                                                                                                                                |
+| DNS          | Cloudflare is authoritative; a Route53 hosted zone mirrors it. A records point to each host's Elastic IP                                                                                               |
+| Provisioning | `pb-configure-aws.yaml` (network, Elastic IPs, DNS), then `pb-services-host.yaml`, `pb-directory-host.yaml`, `pb-directory.yaml`, and `pb-services-stack.yaml` in [iac](https://github.com/exarep/iac) |
 
 ## Identity Provider
 
@@ -115,6 +115,8 @@ Each group serves the first member that has the package:
 | `exarep-maven` | Maven  | `lightwell-java-remediated`, `lightwell-java-validated`, `redhat-maven-ga`, `central-maven` |
 | `exarep-pypi`  | PyPI   | `lightwell-python-remediated`, `lightwell-python-validated`                                 |
 | `exarep-npm`   | npm    | `lightwell-javascript-validated`                                                            |
+
+A group only picks the first member for a version that several members share. Lightwell remediated Maven builds have their own versions with an `rhlw` qualifier, such as `2.18.0.rhlw-00010`, so projects pin those versions to get the patched jars. See [Use Lightwell remediated versions](../development/getting-started.md#use-lightwell-remediated-versions).
 
 Clients use stable, provider-neutral URLs. The proxy maps each one to the provider's repository, so the provider can change without any client changes:
 
