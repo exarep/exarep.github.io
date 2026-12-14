@@ -106,7 +106,7 @@ Red Hat IdM at <https://directory.exarep.com> is the user directory: people, pas
 
 Nexus at <https://artifacts.exarep.com> is the single artifact repository for every Exarep project. It proxies [Red Hat Lightwell](https://www.redhat.com/en/lightwell) first. Lightwell provides remediated and validated open source packages that are digitally signed and ship with SBOMs (software bills of materials).
 
-Lightwell alone cannot build a Maven project: it lacks the plugins Maven uses by default and many parent POMs. The Maven group therefore falls back to the [Red Hat Maven repository](https://maven.repository.redhat.com/ga/), which also carries the Red Hat build of Quarkus, and then to Maven Central. PyPI and npm use Lightwell only.
+Lightwell alone cannot build a Maven project: it lacks the plugins Maven uses by default and many parent POMs. The Maven group therefore falls back to the [Red Hat Maven repository](https://maven.repository.redhat.com/ga/), which also carries the Red Hat build of Quarkus, and then to Maven Central. Lightwell's npm packages don't include Angular, among others, so the npm group falls back to the public npm registry. PyPI uses Lightwell only.
 
 Each group serves the first member that has the package:
 
@@ -114,7 +114,7 @@ Each group serves the first member that has the package:
 | :---           | :---   | :---                                                                                        |
 | `exarep-maven` | Maven  | `lightwell-java-remediated`, `lightwell-java-validated`, `redhat-maven-ga`, `central-maven` |
 | `exarep-pypi`  | PyPI   | `lightwell-python-remediated`, `lightwell-python-validated`                                 |
-| `exarep-npm`   | npm    | `lightwell-javascript-validated`                                                            |
+| `exarep-npm`   | npm    | `lightwell-javascript-validated`, `npmjs`                                                   |
 
 A group only picks the first member for a version that several members share. Lightwell remediated Maven builds have their own versions with an `rhlw` qualifier, such as `2.18.0.rhlw-00010`, so projects pin those versions to get the patched jars. See [Use Lightwell remediated versions](../development/getting-started.md#use-lightwell-remediated-versions).
 

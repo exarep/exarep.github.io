@@ -92,7 +92,7 @@ Run `artifacts-login` again when the token expires (after about 8 hours). Builds
 | npm       | `https://artifacts.exarep.com/npm/`         | `~/.npmrc`                              |
 
 !!! info "Where packages come from"
-    Every ecosystem checks Red Hat Lightwell first. Maven then falls back to the Red Hat Maven repository and Maven Central, so standard Maven builds work with no extra repositories. PyPI and npm use Lightwell only: a package that Lightwell does not provide returns `404`, so ask the platform team if a build needs one.
+    Every ecosystem checks Red Hat Lightwell first. Maven then falls back to the Red Hat Maven repository and Maven Central, so standard Maven builds work with no extra repositories. npm falls back to the public npm registry, so frameworks Lightwell doesn't carry, such as Angular, still install. PyPI uses Lightwell only: a package that Lightwell does not provide returns `404`, so ask the platform team if a build needs one.
 
 ??? info "Keeping your own Maven settings.xml"
     `artifacts-login` never overwrites a `settings.xml` it did not create. It always writes `~/.m2/settings-exarep.xml`, which you can pass with `mvn -s ~/.m2/settings-exarep.xml` or merge into your own file. The Maven configuration mirrors every repository (`*`) to the Exarep URL and sends the token as an `Authorization: Bearer` header.
