@@ -86,6 +86,7 @@ Access is granted through directory groups, not individual accounts. Tokens carr
 | `ops`                | Olivia              | `exarep-read`  | `exarep-dev-rw`, `exarep-prod-read` |
 | `platform-engineers` | Priya               | `exarep-admin` | `exarep-secrets-admin`              |
 | `leadership`         | Mary, Dana, Vanessa | `exarep-read`  | none                                |
+| `pipelines`          | Pipeline user       | `exarep-read`  | none                                |
 
 ## User Directory
 

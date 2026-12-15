@@ -48,6 +48,7 @@ Every workstation sign-in asks for the one-time code, even if you are already si
 | `ops`                | Sign in               |
 | `platform-engineers` | Sign in and `sudo`    |
 | `leadership`         | No                    |
+| `pipelines`          | No                    |
 
 `sudo` asks for another approval through the same link flow.
 
