@@ -9,7 +9,7 @@ graph TB
     subgraph OpenShift Cluster
         subgraph Platform Services
             GITOPS[OpenShift GitOps]
-            PIPELINES[OpenShift Pipelines]
+            PIPELINES[Konflux on OpenShift Pipelines]
             MESH[Service Mesh]
             ESO[External Secrets Operator]
             KAFKA[AMQ Streams]
@@ -83,7 +83,8 @@ All namespaces include the `openshift.io/cluster-monitoring: "true"` label for c
 | Service                   | Purpose                                   | Operator / Product                |
 | :---                      | :---                                      | :---                              |
 | OpenShift GitOps          | Declarative cluster and app configuration | Red Hat OpenShift GitOps          |
-| OpenShift Pipelines       | CI/CD pipelines                           | Red Hat OpenShift Pipelines       |
+| OpenShift Pipelines       | Tekton engine that Konflux runs on        | Red Hat OpenShift Pipelines       |
+| Konflux                   | Build, test and release pipelines         | Konflux Operator                  |
 | Red Hat Service Mesh      | mTLS, traffic management, observability   | Red Hat Service Mesh              |
 | AMQ Streams               | Event streaming                           | Red Hat AMQ Streams               |
 | Red Hat Developer Hub     | Developer portal and service catalog      | Red Hat Developer Hub             |

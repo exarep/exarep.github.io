@@ -13,7 +13,7 @@ Company-wide services that run outside OpenShift. See [Shared Services](shared-s
 | Artifact Repository | <https://artifacts.exarep.com>    | Sonatype Nexus Repository, Red Hat Lightwell | Running |
 | Secrets Management  | <https://secrets.exarep.com>      | HashiCorp Vault                              | Running |
 | PKI with ACME       | <https://certificates.exarep.com> | HashiCorp Vault                              | Planned |
-| Pipelines           | <https://pipelines.exarep.com>    | OpenShift Pipelines                          | Planned |
+| Pipelines           | <https://pipelines.exarep.com>    | Konflux on OpenShift Pipelines               | Planned |
 
 The OIDC issuer URL for the `exarep` realm is:
 

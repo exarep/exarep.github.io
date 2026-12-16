@@ -9,7 +9,7 @@ Exarep uses three GitOps repositories to separate concerns:
 | Repository         | Scope                 | Description                                                     |
 | :---               | :---                  | :---                                                            |
 | `gitops-platform`  | Cluster configuration | Takes a fresh cluster to production-ready state                 |
-| `gitops-pipelines` | Shared pipelines      | Tekton Tasks, Pipelines and the webhook at pipelines.exarep.com |
+| `gitops-pipelines` | Shared pipelines      | Konflux shared Pipelines and tenant configuration               |
 | `gitops-apps`      | Application workloads | Deploys Exarep services after platform is ready                 |
 
 ## Platform GitOps Structure
