@@ -4,12 +4,13 @@ All cluster configuration and application deployments in Exarep are managed thro
 
 ## Repository Strategy
 
-Exarep uses two GitOps repositories to separate concerns:
+Exarep uses three GitOps repositories to separate concerns:
 
-| Repository         | Scope                                   | Description                                        |
-| ------------------ | --------------------------------------- | -------------------------------------------------- |
-| `gitops-platform`  | Cluster configuration                   | Takes a fresh cluster to production-ready state     |
-| `gitops-apps`      | Application workloads                   | Deploys Exarep services after platform is ready     |
+| Repository         | Scope                 | Description                                                     |
+| :---               | :---                  | :---                                                            |
+| `gitops-platform`  | Cluster configuration | Takes a fresh cluster to production-ready state                 |
+| `gitops-pipelines` | Shared pipelines      | Tekton Tasks, Pipelines and the webhook at pipelines.exarep.com |
+| `gitops-apps`      | Application workloads | Deploys Exarep services after platform is ready                 |
 
 ## Platform GitOps Structure
 
