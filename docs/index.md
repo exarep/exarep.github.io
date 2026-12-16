@@ -35,30 +35,31 @@ Exarep uses this domain to provide a complete, working example of:
 | [portal-internal](https://github.com/exarep/portal-internal)     | Internal operations portal                        |
 | [gitops-platform](https://github.com/exarep/gitops-platform)     | OpenShift platform GitOps (cluster configuration) |
 | [gitops-apps](https://github.com/exarep/gitops-apps)             | Application deployment GitOps                     |
-| [gitops-pipelines](https://github.com/exarep/gitops-pipelines)   | Shared Konflux pipelines and tenant config        |
+| [gitops-pipelines](https://github.com/exarep/gitops-pipelines)   | Single build pipeline and webhook (Tekton)        |
 | [iac](https://github.com/exarep/iac)                             | Infrastructure automation (Ansible)               |
 | [library-common](https://github.com/exarep/library-common)       | Shared Java libraries                             |
 | [integration-ercot](https://github.com/exarep/integration-ercot) | ERCOT market file integration jobs                |
 
 ## Technology Stack
 
-| Layer         | Technology                                   |
-| :---          | :---                                         |
-| Language      | Java (latest LTS)                            |
-| Framework     | Quarkus                                      |
-| Frontend      | Angular (latest LTS) with ng-bootstrap       |
-| Database      | PostgreSQL                                   |
-| Messaging     | Apache Kafka (AMQ Streams)                   |
-| Container     | Podman                                       |
-| Orchestration | Red Hat OpenShift                            |
-| GitOps        | OpenShift GitOps (Argo CD)                   |
-| CI/CD         | Konflux on OpenShift Pipelines (Tekton)      |
-| Identity      | Keycloak (OIDC), Red Hat IdM                 |
-| Artifacts     | Sonatype Nexus Repository, Red Hat Lightwell |
-| Service Mesh  | Red Hat Service Mesh                         |
-| Secrets       | HashiCorp Vault, External Secrets Operator   |
-| Automation    | Ansible                                      |
-| Cloud         | AWS (us-east-2)                              |
+| Layer         | Technology                                                                  |
+| :---          | :---                                                                        |
+| Language      | Java (latest LTS)                                                           |
+| Framework     | Quarkus                                                                     |
+| Frontend      | Angular (latest LTS) with ng-bootstrap                                      |
+| Database      | PostgreSQL                                                                  |
+| Messaging     | Apache Kafka (AMQ Streams)                                                  |
+| Container     | Podman                                                                      |
+| Orchestration | Red Hat OpenShift                                                           |
+| GitOps        | OpenShift GitOps (Argo CD)                                                  |
+| CI/CD         | OpenShift Pipelines (Tekton, Tekton Chains)                                 |
+| Supply chain  | Red Hat Trusted Artifact Signer, Red Hat Trusted Profile Analyzer, Conforma |
+| Identity      | Keycloak (OIDC), Red Hat IdM                                                |
+| Artifacts     | Sonatype Nexus Repository, Red Hat Lightwell                                |
+| Service Mesh  | Red Hat Service Mesh                                                        |
+| Secrets       | HashiCorp Vault, External Secrets Operator                                  |
+| Automation    | Ansible                                                                     |
+| Cloud         | AWS (us-east-2)                                                             |
 
 ## Shared Services
 

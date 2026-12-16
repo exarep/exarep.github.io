@@ -11,7 +11,7 @@ Shared services are the company-wide services that run outside OpenShift: identi
 | Artifact Repository | <https://artifacts.exarep.com>    | Sonatype Nexus Repository, Red Hat Lightwell | Running |
 | Secrets Management  | <https://secrets.exarep.com>      | HashiCorp Vault                              | Running |
 | PKI with ACME       | <https://certificates.exarep.com> | HashiCorp Vault                              | Planned |
-| Pipelines           | <https://pipelines.exarep.com>    | Konflux on OpenShift Pipelines               | Planned |
+| Pipelines           | <https://pipelines.exarep.com>    | OpenShift Pipelines                          | Planned |
 
 ## Principles
 

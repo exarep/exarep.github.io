@@ -64,8 +64,7 @@ The following operators are installed and managed via GitOps:
 | Operator                          | Namespace              | Purpose                            |
 | :---                              | :---                   | :---                               |
 | OpenShift GitOps                  | openshift-gitops       | Argo CD for declarative management |
-| OpenShift Pipelines               | openshift-pipelines    | Tekton engine that Konflux runs on |
-| Konflux Operator                  | konflux-operator       | Build, test and release pipelines  |
+| OpenShift Pipelines               | openshift-pipelines    | Tekton for CI/CD                   |
 | Red Hat Service Mesh              | openshift-service-mesh | Istio-based service mesh           |
 | AMQ Streams                       | exarep-kafka           | Kafka for event streaming          |
 | External Secrets Operator         | external-secrets       | Secrets from external stores       |
